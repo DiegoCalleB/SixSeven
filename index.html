@@ -7,6 +7,7 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
     <title>SixSeven</title>
+    <meta name="theme-color" content="#111111" />
     <meta
       name="description"
       content="Juego competitivo de reflejos Six Seven con regla de Muerte Súbita por 2 puntos de ventaja y modo multijugador arcade."
@@ -859,6 +860,11 @@
         <div class="tagline">Reflejos · Caos · Velocidad</div>
       </div>
 
+      <div
+        id="challengeBanner"
+        style="display: none; max-width: 420px; margin: 0 auto 14px; padding: 10px 14px; border: 3px solid var(--holo-1); background: #000; color: var(--holo-1); font-weight: 700; font-size: 13px; text-align: center"
+      ></div>
+
       <div class="mode-stack">
         <div class="glass-card" onclick="goDuel()">
           <div class="mode-emoji">⚡</div>
@@ -1012,6 +1018,13 @@
           </button>
           <button class="btn-secondary" onclick="goHome()" style="flex: 1">Menú</button>
         </div>
+        <button
+          class="btn-primary"
+          onclick="shareResult(this)"
+          style="width: 100%; margin-top: 10px; background: var(--holo-2); color: #fff"
+        >
+          📲 DESAFIAR A UN AMIGO
+        </button>
       </div>
     </div>
 
@@ -1032,6 +1045,13 @@
           </button>
           <button class="btn-secondary" onclick="goHome()" style="flex: 1">Menú</button>
         </div>
+        <button
+          class="btn-primary"
+          onclick="shareResult(this)"
+          style="width: 100%; margin-top: 10px; background: var(--holo-2); color: #fff"
+        >
+          📲 DESAFIAR A UN AMIGO
+        </button>
       </div>
     </div>
 
@@ -1866,6 +1886,7 @@
           $("duelTitle").textContent = wasSuddenDeath
             ? "¡Victoria en Muerte Súbita!"
             : "¡Ganador del Duelo!";
+          lastResult = { winner: wName, scoreLeft, scoreRight, sudden: wasSuddenDeath };
           $("duelWinner").textContent = wName;
           $("duelScoreSub").textContent = scoreSummary;
           $("duelEnd").classList.add("active");
@@ -1892,6 +1913,7 @@
 
           $("roundEmoji").textContent = "👑";
           $("roundTitle").textContent = `¡Sigue en pista! (Racha x${currentStreak})`;
+          lastResult = { winner: winnerName, scoreLeft, scoreRight, sudden: wasSuddenDeath };
           $("roundWinner").textContent = winnerName;
           $("roundScoreSub").textContent = scoreSummary;
 
@@ -1910,6 +1932,76 @@
           speakText(`¡${winnerName} es el rey de la pista!`);
         }
       }
+
+      // ====== COMPARTIR Y RETOS VIRALES ======
+      let lastResult = null;
+
+      function shareResult(btn) {
+        if (!lastResult) return;
+        const base = window.location.href.split("?")[0].split("#")[0];
+        const url =
+          base +
+          "?r=" +
+          encodeURIComponent(lastResult.winner) +
+          "&s=" +
+          lastResult.scoreLeft +
+          "-" +
+          lastResult.scoreRight +
+          (lastResult.sudden ? "&ms=1" : "");
+        const text =
+          "⚡ ¡" +
+          lastResult.winner +
+          " ha ganado " +
+          lastResult.scoreLeft +
+          "-" +
+          lastResult.scoreRight +
+          " en SIX SEVEN ✨" +
+          (lastResult.sudden ? " (en MUERTE SÚBITA)" : "") +
+          "! ¿Tienes reflejos para superarlo?";
+        if (navigator.share) {
+          navigator.share({ title: "Six Seven ✨", text: text, url: url }).catch(() => {});
+          return;
+        }
+        const done = () => {
+          if (btn) {
+            const old = btn.textContent;
+            btn.textContent = "¡ENLACE COPIADO! 📋";
+            setTimeout(() => {
+              btn.textContent = old;
+            }, 2500);
+          }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text + " " + url).then(done).catch(done);
+        } else {
+          window.prompt("Copia tu reto:", text + " " + url);
+        }
+      }
+
+      function initChallengeBanner() {
+        try {
+          const p = new URLSearchParams(window.location.search);
+          const r = p.get("r");
+          const s = p.get("s");
+          if (r && s) {
+            const el = $("challengeBanner");
+            if (el) {
+              el.style.display = "block";
+              el.textContent =
+                "⚡ RETO RECIBIDO: " +
+                r +
+                " ganó " +
+                s +
+                (p.get("ms") ? " en MUERTE SÚBITA" : "") +
+                ". ¿LE SUPERAS? ELIGE MODO Y A JUGAR ⚡";
+            }
+          }
+        } catch (e) {
+          // Sin parámetros de reto: la portada se queda como está.
+        }
+      }
+
+      initChallengeBanner();
 
       // ====== EVENTOS TÁCTILES Y DE TECLADO (TOCAR LAS CARTAS O TU LADO) ======
       function attachLaneTap(laneId, side) {
