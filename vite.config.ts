@@ -1,11 +1,11 @@
-import tailwindcss from '@tailwindcss/vite';
-import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+// El juego oficial es el vanilla de index.html (sin React).
+// Vite solo sirve para servir/compilar ese HTML y para correr los tests
+// del motor de reglas (src/lib/sixSevenEngine.ts).
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

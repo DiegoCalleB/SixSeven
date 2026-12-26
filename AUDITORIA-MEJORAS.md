@@ -47,3 +47,21 @@
   v1: menos peso, menos superficie y privacidad simple en Play.
 - Al envolver con Capacitor: probar voz (`speechSynthesis`) y sonido en el
   WebView del Galaxy S23, y botón atrás de Android.
+
+## Limpieza ejecutada (2026-12-26, decisión de Diego: «como consideres mejor»)
+
+Implementación oficial: **la de `index.html`**. Borrado de la rama:
+
+- App React divergente: `src/App.tsx`, `src/main.tsx`, `src/index.css`, `src/types.ts`, `src/lib/soundEngine.ts`
+- Andamiaje Firebase muerto: `src/lib/firebase.ts`, `src/lib/gameLogic.ts`, `src/hooks/useGameState.ts`, `firebase-applet-config.json`, `firebase-blueprint.json`, `firestore.rules`, `security_spec.md`
+- Dependencias podadas en `package.json`: fuera firebase, react, react-dom, canvas-confetti, motion, lucide-react, express y el resto de la pila React/Tailwind. Quedan solo vite + vitest + typescript para servir el HTML y testear el motor.
+- `vite.config.ts` simplificado: sin plugin de React ni de Tailwind.
+
+Se conserva `src/lib/sixSevenEngine.ts` con `src/game.test.ts` como
+especificación testeable de las reglas: los tests verifican a la vez el motor
+TS y el script embebido en `index.html`, que es la red que impide que las
+reglas vuelvan a divergir.
+
+Pendiente de verificar en máquina con permiso de ejecución: `npm install`
+(regenera los lockfiles, que aún listan las dependencias antiguas),
+`npm test` y `npm run build` tras la poda.
