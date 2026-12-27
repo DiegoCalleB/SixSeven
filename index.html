@@ -493,6 +493,17 @@
       .lane:active {
         background: rgba(204, 255, 0, 0.25);
       }
+      .lane.coach-pulse {
+        animation: coachPulse 0.4s ease-in-out 3;
+      }
+      @keyframes coachPulse {
+        50% {
+          box-shadow:
+            inset 0 0 0 4px var(--holo-1),
+            0 0 26px var(--holo-1);
+        }
+      }
+
       .lane.flash-win {
         background: var(--holo-1) !important;
         color: black !important;
@@ -849,6 +860,39 @@
         color: var(--holo-1);
         font-size: 12px;
       }
+      /* Movimiento reducido: sin animaciones si el sistema lo pide */
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      /* Pantallas bajas (móviles pequeños o apaisado): portada compacta */
+      @media (max-height: 700px) {
+        .screen {
+          padding: 14px;
+        }
+        .logo {
+          font-size: clamp(46px, 13vw, 84px);
+        }
+        .mode-stack {
+          margin-top: 18px;
+          gap: 10px;
+        }
+        .glass-card {
+          padding: 12px 16px;
+        }
+        .home-actions-row {
+          margin-top: 12px;
+        }
+        .legend {
+          display: none;
+        }
+      }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   </head>
@@ -1130,10 +1174,10 @@
       const $ = (id) => document.getElementById(id);
 
       const COLORS = [
-        { id: "lime", hex: "#ccff00", text: "#000", name: "VERDE" },
-        { id: "magenta", hex: "#ff00ff", text: "#fff", name: "ROSA" },
-        { id: "cyan", hex: "#00ffff", text: "#000", name: "CIAN" },
-        { id: "red", hex: "#ff2200", text: "#fff", name: "ROJO" },
+        { id: "lime", hex: "#ccff00", text: "#000", name: "VERDE", glyph: "●" },
+        { id: "magenta", hex: "#ff00ff", text: "#fff", name: "ROSA", glyph: "▲" },
+        { id: "cyan", hex: "#00ffff", text: "#000", name: "CIAN", glyph: "■" },
+        { id: "red", hex: "#ff2200", text: "#fff", name: "ROJO", glyph: "◆" },
       ];
 
       // ====== ESTADO DEL JUEGO ======
@@ -1302,6 +1346,12 @@
           g.connect(ctx.destination);
           osc.start(now);
           osc.stop(now + 0.25);
+        } catch (e) {}
+      }
+
+      function buzz(pattern) {
+        try {
+          if (navigator.vibrate) navigator.vibrate(pattern);
         } catch (e) {}
       }
 
@@ -1635,7 +1685,7 @@
           el.style.color = card.color.text;
         }
 
-        const icon = card.kind === "rainbow" ? "🌈" : "●";
+        const icon = card.kind === "rainbow" ? "🌈" : card.color.glyph || "●";
         const badge = card.kind === "rainbow" ? "4 COLORES" : card.color.name;
 
         el.innerHTML = `
@@ -1747,6 +1797,17 @@
         const w = checkWin();
         if (w.valid) cardsSinceLastWin = 0;
 
+        if (w.valid && !coachShown) {
+          coachShown = true;
+          showPopToast("¡6-7 DEL MISMO COLOR!", "¡PULSA TU LADO AHORA! 👆", true);
+          $("laneLeft").classList.add("coach-pulse");
+          $("laneRight").classList.add("coach-pulse");
+          setTimeout(() => {
+            $("laneLeft").classList.remove("coach-pulse");
+            $("laneRight").classList.remove("coach-pulse");
+          }, 1250);
+        }
+
         const deuceAt = targetPoints - 1;
         const isSudden = scoreLeft >= deuceAt && scoreRight >= deuceAt;
         const currentDelay = isSudden ? 960 : 1150;
@@ -1815,6 +1876,7 @@
           laneEl.classList.add("flash-win");
           playWinSound(false);
           speakText("¡Six Seven!");
+          buzz(25);
 
           if (side === "left") {
             scoreLeft += 1;
@@ -1830,6 +1892,7 @@
           laneEl.classList.add("flash-fail");
           playFailSound();
           speakText(res.reason === "trap_7_6" ? "¡Trampa siete seis!" : "¡Fallo!");
+          buzz(70);
 
           if (rivalSide === "left") {
             scoreLeft += 1;
@@ -1935,6 +1998,7 @@
 
       // ====== COMPARTIR Y RETOS VIRALES ======
       let lastResult = null;
+      let coachShown = false;
 
       function buildChallengeUrl(base, result) {
         return (
