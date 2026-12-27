@@ -1936,18 +1936,42 @@
       // ====== COMPARTIR Y RETOS VIRALES ======
       let lastResult = null;
 
+      function buildChallengeUrl(base, result) {
+        return (
+          base +
+          "?r=" +
+          encodeURIComponent(result.winner) +
+          "&s=" +
+          result.scoreLeft +
+          "-" +
+          result.scoreRight +
+          (result.sudden ? "&ms=1" : "")
+        );
+      }
+
+      function parseChallenge(search) {
+        try {
+          const p = new URLSearchParams(search);
+          const r = p.get("r");
+          const s = p.get("s");
+          if (!r || !s) return null;
+          const m = /^(\d+)-(\d+)$/.exec(s);
+          if (!m) return null;
+          return {
+            winner: r,
+            scoreLeft: Number(m[1]),
+            scoreRight: Number(m[2]),
+            sudden: p.get("ms") === "1",
+          };
+        } catch (e) {
+          return null;
+        }
+      }
+
       function shareResult(btn) {
         if (!lastResult) return;
         const base = window.location.href.split("?")[0].split("#")[0];
-        const url =
-          base +
-          "?r=" +
-          encodeURIComponent(lastResult.winner) +
-          "&s=" +
-          lastResult.scoreLeft +
-          "-" +
-          lastResult.scoreRight +
-          (lastResult.sudden ? "&ms=1" : "");
+        const url = buildChallengeUrl(base, lastResult);
         const text =
           "⚡ ¡" +
           lastResult.winner +
@@ -1980,19 +2004,19 @@
 
       function initChallengeBanner() {
         try {
-          const p = new URLSearchParams(window.location.search);
-          const r = p.get("r");
-          const s = p.get("s");
-          if (r && s) {
+          const challenge = parseChallenge(window.location.search);
+          if (challenge) {
             const el = $("challengeBanner");
             if (el) {
               el.style.display = "block";
               el.textContent =
                 "⚡ RETO RECIBIDO: " +
-                r +
+                challenge.winner +
                 " ganó " +
-                s +
-                (p.get("ms") ? " en MUERTE SÚBITA" : "") +
+                challenge.scoreLeft +
+                "-" +
+                challenge.scoreRight +
+                (challenge.sudden ? " en MUERTE SÚBITA" : "") +
                 ". ¿LE SUPERAS? ELIGE MODO Y A JUGAR ⚡";
             }
           }
