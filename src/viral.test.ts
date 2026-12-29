@@ -153,23 +153,21 @@ describe('SixSeven viral — parseChallenge', () => {
 
 describe('SixSeven viral — Banner de reto recibido en portada', () => {
   it('con un reto válido, el banner se muestra con ganador, marcador y muerte súbita', () => {
-    const { elements } = createSandbox('?r=Alex&s=6-4&ms=1');
-    const banner = elements['challengeBanner'];
-    expect(banner.style.display).toBe('block');
-    expect(banner.textContent).toContain('Alex');
-    expect(banner.textContent).toContain('6-4');
-    expect(banner.textContent).toContain('MUERTE SÚBITA');
+    const { elements, el } = createSandbox('?r=Alex&s=6-4&ms=1');
+    expect(el('challengeBanner').classList.contains('show')).toBe(true);
+    expect(elements['challengeBannerTitle'].textContent).toContain('ALEX');
+    expect(elements['challengeBannerSub'].textContent).toContain('6-4');
+    expect(elements['challengeBannerSub'].textContent).toContain('MUERTE SÚBITA');
   });
 
   it('sin parámetros, el banner queda oculto y vacío', () => {
     const { el } = createSandbox('');
-    const banner = el('challengeBanner');
-    expect(banner.style.display).not.toBe('block');
-    expect(banner.textContent).toBe('');
+    expect(el('challengeBanner').classList.contains('show')).toBe(false);
+    expect(el('challengeBannerTitle').textContent).toBe('');
   });
 
   it('con un marcador malformado, el banner no se muestra', () => {
     const { el } = createSandbox('?r=Alex&s=campeon');
-    expect(el('challengeBanner').style.display).not.toBe('block');
+    expect(el('challengeBanner').classList.contains('show')).toBe(false);
   });
 });
