@@ -1557,56 +1557,6 @@
           10px 11px 0 rgba(0, 0, 0, 0.95),
           0 0 22px rgba(255, 255, 255, 0.32);
       }
-      /* Estela / aura energética cuando hay pareja válida 6-7 en mesa */
-      .card.valid-pair {
-        box-shadow:
-          inset 0 0 0 3px #000,
-          10px 10px 0 #000,
-          0 0 0 4px var(--holo-1),
-          0 0 34px rgba(204, 255, 0, 0.72);
-      }
-      .pair-trail-beam {
-        position: absolute;
-        left: 22%;
-        right: 22%;
-        top: 50%;
-        height: 10px;
-        margin-top: -5px;
-        pointer-events: none;
-        z-index: 10;
-        opacity: 0;
-        transform: scaleX(0.35);
-        background: linear-gradient(
-          90deg,
-          transparent 0%,
-          var(--holo-1) 20%,
-          #ffffff 50%,
-          var(--holo-1) 80%,
-          transparent 100%
-        );
-        box-shadow:
-          0 0 22px rgba(204, 255, 0, 0.85),
-          0 0 42px rgba(0, 255, 255, 0.45);
-        transition:
-          opacity 0.14s ease,
-          transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-      }
-      .arena-split.valid-pair .pair-trail-beam {
-        opacity: 0.92;
-        transform: scaleX(1);
-        animation: trailPulse 0.45s ease-in-out infinite alternate;
-      }
-      @keyframes trailPulse {
-        from {
-          opacity: 0.65;
-          transform: scaleX(0.95) scaleY(0.85);
-        }
-        to {
-          opacity: 1;
-          transform: scaleX(1.03) scaleY(1.25);
-        }
-      }
-
       /* Aviso entrenador al primer 6-7 válido */
       .coach-hint {
         position: absolute;
@@ -2039,7 +1989,6 @@
         .arena-breath,
         .score-pip.target-pulse,
         .amb-orb,
-        .pair-trail-beam,
         .coach-hint,
         .card-shadow,
         .card-foil-sweep,
@@ -2237,7 +2186,6 @@
         </div>
 
         <!-- Estela energética entre pareja válida 6-7 -->
-        <div class="pair-trail-beam" id="pairTrailBeam"></div>
         <!-- Aviso entrenador en el primer 6-7 válido -->
         <div class="coach-hint" id="coachHint">👆 ¡6 IZQ + 7 DER MISMO COLOR! ¡TOCA AHORA!</div>
 
@@ -3694,77 +3642,6 @@
         return { rect, dpr };
       }
 
-      function spawnValidPairSparks() {
-        try {
-          if (prefersReducedMotion()) return;
-          const info = syncFxCanvasSize();
-          if (!info) return;
-          const { rect, dpr } = info;
-          const cx = rect.width * 0.5;
-          const cy = rect.height * 0.54;
-          const colors = ["#ccff00", "#00ffff", "#ffffff"];
-          for (let i = 0; i < 10; i++) {
-            const p = allocFxParticle();
-            const dir = i % 2 === 0 ? -1 : 1;
-            p.active = true;
-            p.x = (cx + (Math.random() - 0.5) * 18) * dpr;
-            p.y = (cy + (Math.random() - 0.5) * 44) * dpr;
-            p.vx = dir * (1.8 + Math.random() * 3.2) * dpr;
-            p.vy = (Math.random() - 0.5) * 2.1 * dpr;
-            p.size = (4 + Math.random() * 3.8) * dpr;
-            p.rot = Math.random() * Math.PI * 2;
-            p.vrot = (Math.random() - 0.5) * 0.2;
-            p.color = colors[i % colors.length];
-            p.shape = "diamond";
-            p.life = 0.88;
-            p.decay = 0.034 + Math.random() * 0.015;
-            p.gravity = 0.03 * dpr;
-            p.canBounce = false;
-            p.bounces = 0;
-          }
-          ensureFxLoop();
-        } catch (e) {}
-      }
-
-      // Chispas ligeras al rozar con el dedo/puntero una pareja 6-7 válida
-      function spawnBrushSparks(clientX, clientY) {
-        try {
-          if (prefersReducedMotion()) return;
-          const now = typeof performance !== "undefined" ? performance.now() : Date.now();
-          if (now - lastBrushSparkAt < 65) return;
-          lastBrushSparkAt = now;
-
-          const info = syncFxCanvasSize();
-          if (!info) return;
-          const { rect, dpr } = info;
-          const px = Math.max(8, Math.min(rect.width - 8, clientX - rect.left));
-          const py = Math.max(8, Math.min(rect.height - 8, clientY - rect.top));
-          const colors = ["#ccff00", "#ffffff", "#00ffff"];
-
-          for (let i = 0; i < 3; i++) {
-            const p = allocFxParticle();
-            const angle = Math.random() * Math.PI * 2;
-            const spd = (1.2 + Math.random() * 2.4) * dpr;
-            p.active = true;
-            p.x = px * dpr;
-            p.y = py * dpr;
-            p.vx = Math.cos(angle) * spd;
-            p.vy = (Math.sin(angle) - 0.7) * spd;
-            p.size = (3.4 + Math.random() * 2.8) * dpr;
-            p.rot = Math.random() * Math.PI * 2;
-            p.vrot = (Math.random() - 0.5) * 0.25;
-            p.color = colors[i % colors.length];
-            p.shape = i === 1 ? "circle" : "diamond";
-            p.life = 0.72;
-            p.decay = 0.045 + Math.random() * 0.018;
-            p.gravity = 0.06 * dpr;
-            p.canBounce = false;
-            p.bounces = 0;
-          }
-          ensureFxLoop();
-        } catch (e) {}
-      }
-
       function spawnImpactBurst(x, y, type) {
         try {
           if (prefersReducedMotion()) return;
@@ -3986,17 +3863,12 @@
 
       // ====== ESTELA DE PAREJA VÁLIDA Y AVISO ENTRENADOR ======
       function setValidPairVisuals(isValid) {
-        const arena = $("arenaSplit");
-        const cLeft = $("cardLeft");
-        const cRight = $("cardRight");
-        const coach = $("coachHint");
-        if (arena) arena.classList.toggle("valid-pair", !!isValid);
-        if (cLeft) cLeft.classList.toggle("valid-pair", !!isValid);
-        if (cRight) cRight.classList.toggle("valid-pair", !!isValid);
-        if (coach) coach.classList.toggle("show", !!isValid && !coachHintDone);
+        // SIN revelado visual: ninguna línea, brillo ni chispa puede indicar
+        // que hay un 6-7 válido en mesa (orden de Diego, 29 dic). Detectarlo
+        // es la habilidad del juego. Aquí solo se marca el instante en que
+        // la pareja válida aparece, para medir el tiempo de reacción.
         if (isValid) {
           lastValidAppearedAt = typeof performance !== "undefined" ? performance.now() : Date.now();
-          spawnValidPairSparks();
         }
       }
 
@@ -4202,6 +4074,10 @@
             countdownTimer = null;
             ov.classList.remove("active");
             gameActive = true;
+            if (!coachHintDone) {
+              const coachEl = $("coachHint");
+              if (coachEl) coachEl.classList.add("show");
+            }
             newCard();
           }
         }, 580);
@@ -4536,11 +4412,13 @@
 
         spawnTapRipple(fxOrigin.x, fxOrigin.y, res.valid);
 
+        if (!coachHintDone) {
+          coachHintDone = true;
+          savePreferences();
+          const coachEl = $("coachHint");
+          if (coachEl) coachEl.classList.remove("show");
+        }
         if (res.valid) {
-          if (!coachHintDone) {
-            coachHintDone = true;
-            savePreferences();
-          }
           if (lastValidAppearedAt > 0 && !(mode === "ai" && side === "right")) {
             const nowMs = typeof performance !== "undefined" ? performance.now() : Date.now();
             const rt = Math.max(80, Math.min(2500, Math.round(nowMs - lastValidAppearedAt)));
@@ -4714,10 +4592,6 @@
             card.style.setProperty("--shine-opacity", "1");
             card.style.setProperty("--tilt-y", `${((nx - 0.5) * 8).toFixed(2)}deg`);
             card.style.setProperty("--tilt-x", `${((0.5 - ny) * 8).toFixed(2)}deg`);
-          }
-          const arena = $("arenaSplit");
-          if (arena && arena.classList.contains("valid-pair")) {
-            spawnBrushSparks(clientX, clientY);
           }
         };
 
