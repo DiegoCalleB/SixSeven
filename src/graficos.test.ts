@@ -117,3 +117,20 @@ describe('SixSeven gráficos/jugabilidad — Guardas en el propio HTML', () => {
     expect(html).toContain('¡6 IZQ + 7 DER MISMO COLOR! ¡TOCA AHORA!');
   });
 });
+
+describe('SixSeven — Sin revelado de la pareja válida (orden de Diego, 29 dic)', () => {
+  it('ninguna línea, aura ni chispa indica que hay un 6-7 válido en mesa', () => {
+    const { html } = createSandbox();
+    expect(html).not.toContain('pair-trail-beam');
+    expect(html).not.toContain('pairTrailBeam');
+    expect(html).not.toContain('valid-pair');
+    expect(html).not.toContain('spawnValidPairSparks');
+    expect(html).not.toContain('spawnBrushSparks');
+  });
+
+  it('el aviso entrenador existe como tutorial, sin depender de la pareja en mesa', () => {
+    const { html } = createSandbox();
+    expect(html).toContain('id="coachHint"');
+    expect(html).toContain('coachHintDone');
+  });
+});
